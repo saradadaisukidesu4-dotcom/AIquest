@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI非代替ロードマップ</title>
+
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3f;
+  --text: #e8e8f0;
+  --muted: #6b6b8f;
+  --z1: #ff3b5c;
+  --z2: #ff7043;
+  --z3: #ffc107;
+  --z4: #4caf50;
+  --z5: #2196f3;
+  --z6: #9c27b0;
+  --z7: #e91e63;
+  --accent: #00e5ff;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system,'Hiragino Sans','Hiragino Kaku Gothic ProN','BIZ UDPGothic','Meiryo',sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.app-title {
+  font-family: 'Impact','Arial Narrow Black',sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+.current-lv-badge {
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  font-size: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: var(--muted);
+}
+.current-lv-badge span {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.progress-bar-wrap {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--z1), var(--z3), var(--z5), var(--accent));
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* ===== ZONE TABS ===== */
+.zone-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zone-tabs::-webkit-scrollbar { display: none; }
+
+.zone-tab {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.zone-tab.active {
+  color: #000;
+  font-weight: 700;
+  border-color: transparent;
+}
+
+/* ===== LEVEL LIST ===== */
+.levels-container {
+  padding: 0 16px 100px;
+}
+
+.zone-header {
+  padding: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.zone-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.zone-label {
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.zone-name {
+  font-size: 13px;
+  font-weight: 700;
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+.level-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.level-card.unlocked {
+  border-color: rgba(0,229,255,0.2);
+}
+.level-card.completed {
+  opacity: 0.7;
+}
+
+.level-card-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.lv-number {
+  font-family: 'Impact','Arial Narrow Black',sans-serif;
+  font-size: 28px;
+  line-height: 1;
+  min-width: 44px;
+  color: var(--muted);
+}
+.level-card.unlocked .lv-number { color: var(--accent); }
+.level-card.completed .lv-number { color: var(--muted); }
+
+.lv-info { flex: 1; min-width: 0; }
+.lv-name {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lv-zone-tag {
+  font-size: 10px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  color: var(--muted);
+}
+
+.lv-status {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.level-card.completed .lv-status {
+  background: #1a3a1a;
+  border-color: #4caf50;
+  color: #4caf50;
+}
+.level-card.unlocked .lv-status {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ===== DETAIL PANEL ===== */
+.detail-panel {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  z-index: 200;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.detail-panel.open {
+  transform: translateY(0);
+}
+
+.panel-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 0;
+  flex-shrink: 0;
+}
+
+.panel-scroll {
+  overflow-y: auto;
+  flex: 1;
+  padding: 16px 20px 40px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel-lv-num {
+  font-family: 'Impact','Arial Narrow Black',sans-serif;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.15;
+  position: absolute;
+  top: 20px; right: 20px;
+}
+
+.panel-zone-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.panel-title {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.panel-example {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-block {
+  margin-bottom: 16px;
+}
+.info-label {
+  font-size: 10px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.info-label::before {
+  content: '';
+  width: 3px; height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.info-value {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.nonrep-block {
+  background: linear-gradient(135deg, rgba(0,229,255,0.05), rgba(156,39,176,0.05));
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+.nonrep-label {
+  font-size: 10px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.nonrep-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(232,232,240,0.85);
+}
+
+.daily-block {
+  background: linear-gradient(135deg, rgba(76,175,80,0.08), rgba(33,150,243,0.08));
+  border: 1px solid rgba(76,175,80,0.25);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 24px;
+}
+.daily-label {
+  font-size: 10px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  color: #4caf50;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.daily-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.complete-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  font-family: -apple-system,'Hiragino Sans','Hiragino Kaku Gothic ProN','BIZ UDPGothic','Meiryo',sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--accent);
+  color: #000;
+}
+.complete-btn.done {
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.complete-btn:active { transform: scale(0.97); }
+
+.close-btn {
+  position: absolute;
+  top: 20px; right: 20px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(10,10,15,0.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 env(safe-area-inset-bottom, 8px);
+  z-index: 99;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-icon { font-size: 20px; }
+.nav-label {
+  font-size: 9px;
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  color: var(--muted);
+}
+.nav-btn.active .nav-label { color: var(--accent); }
+
+/* ===== STATS VIEW ===== */
+.stats-view {
+  display: none;
+  padding: 20px 16px 100px;
+}
+.stats-view.show { display: block; }
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.stat-card-title {
+  font-family: 'Courier New','Osaka-Mono',monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.big-stat {
+  font-family: 'Impact','Arial Narrow Black',sans-serif;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--accent);
+}
+.big-stat-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.zone-progress-list { display: flex; flex-direction: column; gap: 10px; }
+.zone-progress-item {}
+.zone-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.zone-progress-bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.zone-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+/* conclusion block */
+.conclusion-card {
+  background: linear-gradient(135deg, #0a0a1f, #1a0a2e);
+  border: 1px solid rgba(156,39,176,0.4);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.conclusion-quote {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.conclusion-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* levels view */
+.levels-view { display: block; }
+.levels-view.hidden { display: none; }
+
+/* celebrate */
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.celebrate { animation: pop 0.4s cubic-bezier(.4,0,.2,1) forwards; }
+
+/* filtered hidden */
+.level-card.zone-hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="app-title">AI非代替ロード</div>
+    <div class="current-lv-badge">現在 <span id="currentLvDisplay">Lv1</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="mainProgress" style="width:1%"></div>
+  </div>
+</header>
+
+<!-- ZONE TABS -->
+<div class="zone-tabs" id="zoneTabs">
+  <div class="zone-tab active" data-zone="all" onclick="filterZone('all',this)">ALL</div>
+  <div class="zone-tab" data-zone="1" onclick="filterZone('1',this)">Lv1-10</div>
+  <div class="zone-tab" data-zone="2" onclick="filterZone('2',this)">Lv11-30</div>
+  <div class="zone-tab" data-zone="3" onclick="filterZone('3',this)">Lv31-60</div>
+  <div class="zone-tab" data-zone="4" onclick="filterZone('4',this)">Lv61-70</div>
+  <div class="zone-tab" data-zone="5" onclick="filterZone('5',this)">Lv71-80</div>
+  <div class="zone-tab" data-zone="6" onclick="filterZone('6',this)">Lv81-90</div>
+  <div class="zone-tab" data-zone="7" onclick="filterZone('7',this)">Lv91-100</div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="levelsView" class="levels-view">
+  <div class="levels-container" id="levelsContainer"></div>
+</div>
+
+<div id="statsView" class="stats-view">
+  <div class="stat-card">
+    <div class="stat-card-title">達成レベル</div>
+    <div class="big-stat" id="statLevel">1</div>
+    <div class="big-stat-sub">/ 100 レベル</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-title">完了数</div>
+    <div class="big-stat" id="statCompleted">0</div>
+    <div class="big-stat-sub">レベル完了</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-title">ゾーン別進捗</div>
+    <div class="zone-progress-list" id="zoneProgressList"></div>
+  </div>
+  <div class="conclusion-card">
+    <div class="conclusion-quote">「作業はAI、意味は人間」</div>
+    <div class="conclusion-sub">AIは正解を出すが、人間は意味を作る</div>
+  </div>
+  <div class="stat-card" style="text-align:center; padding: 24px;">
+    <div style="font-size:13px; color: var(--muted); line-height:1.8;">
+      Lv1〜30：<span style="color:#ff3b5c">AIに任せるべき</span><br>
+      Lv30〜60：<span style="color:#ffc107">AIと協働する</span><br>
+      Lv60〜100：<span style="color:#00e5ff">人間で殴る</span>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-btn active" id="navLevels" onclick="switchView('levels')">
+    <div class="nav-icon">📚</div>
+    <div class="nav-label">ロード</div>
+  </div>
+  <div class="nav-btn" id="navStats" onclick="switchView('stats')">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">ステータス</div>
+  </div>
+</nav>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="panel-handle"></div>
+  <div style="position:relative; flex-shrink:0; padding: 16px 20px 0;">
+    <div class="panel-lv-num" id="panelLvBig"></div>
+    <div class="panel-zone-badge" id="panelZoneBadge"></div>
+    <div class="panel-title" id="panelTitle"></div>
+    <div class="panel-example" id="panelExample"></div>
+    <button class="close-btn" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-scroll">
+    <div class="info-block">
+      <div class="info-label" id="labelValue">本質的価値</div>
+      <div class="info-value" id="panelValue"></div>
+    </div>
+    <div class="info-block">
+      <div class="info-label" id="labelAction">到達するための行動</div>
+      <div class="info-value" id="panelAction"></div>
+    </div>
+    <div class="nonrep-block" id="nonrepBlock" style="display:none">
+      <div class="nonrep-label">🔒 AIに代替されにくい理由</div>
+      <div class="nonrep-text" id="panelNonrep"></div>
+    </div>
+    <div class="daily-block">
+      <div class="daily-label">⚡ 今日やること</div>
+      <div class="daily-text" id="panelDaily"></div>
+    </div>
+    <button class="complete-btn" id="completeBtn" onclick="toggleComplete()"></button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const ZONES = [
+  { id:1, range:[1,10],  color:'#ff3b5c', label:'完全自動化', desc:'人間不要ゾーン' },
+  { id:2, range:[11,30], color:'#ff7043', label:'準〜部分代替', desc:'人は監視役 / AI主体+人チェック' },
+  { id:3, range:[31,60], color:'#ffc107', label:'判断・協働', desc:'AIと人間で半々' },
+  { id:4, range:[61,70], color:'#4caf50', label:'高度創造', desc:'AIは補助、主役は人間' },
+  { id:5, range:[71,80], color:'#2196f3', label:'人間性', desc:'"人間らしさ"が価値' },
+  { id:6, range:[81,90], color:'#9c27b0', label:'哲学・価値創造', desc:'AIが最も苦手な領域' },
+  { id:7, range:[91,100], color:'#e91e63', label:'非代替の核', desc:'人間の"核"そのもの' },
+];
+
+const LEVELS = [
+  // Lv1-10
+  {lv:1,name:'単純データ入力',ex:'繰り返しのデータ打ち込み作業',val:'0（労働の代替品）',action:'特になし（誰でも可能）',daily:'単純作業を繰り返す',nonrep:null},
+  {lv:2,name:'コピー＆ペースト作業',ex:'情報のコピーアンドペースト',val:'0（再現性100%）',action:'PC操作に慣れる',daily:'指示通りに処理する',nonrep:null},
+  {lv:3,name:'テンプレ入力',ex:'決まった書式にデータを埋める作業',val:'極低（思考不要）',action:'フォーマット理解',daily:'同じ形式を埋める',nonrep:null},
+  {lv:4,name:'仕分け作業',ex:'ルール通りに書類や商品を分類',val:'分類のみ',action:'ルール覚える',daily:'機械的判断を繰り返す',nonrep:null},
+  {lv:5,name:'数値チェック',ex:'数字の正誤を確認する作業',val:'正確性のみ',action:'確認作業習得',daily:'ミスを検出する',nonrep:null},
+  {lv:6,name:'単純計算',ex:'四則演算など機械的計算',val:'ゼロ（機械の領域）',action:'四則演算を習熟',daily:'計算処理をこなす',nonrep:null},
+  {lv:7,name:'定型メール送信',ex:'テンプレートから送るメール',val:'形式維持',action:'テンプレ理解',daily:'送信作業を実行',nonrep:null},
+  {lv:8,name:'FAQ対応',ex:'よくある質問への定型回答',val:'既知回答',action:'回答を暗記する',daily:'質問に対応する',nonrep:null},
+  {lv:9,name:'ルール判定',ex:'条件に基づく単純な判断',val:'条件分岐',action:'if思考を理解',daily:'条件を適用する',nonrep:null},
+  {lv:10,name:'単純業務オペレーター',ex:'マニュアル通りの業務遂行',val:'労働力',action:'業務習熟',daily:'反復をこなす',nonrep:null},
+  // Lv11-20
+  {lv:11,name:'経理入力',ex:'仕訳・帳簿入力作業',val:'データ整備',action:'簿記初級を取得',daily:'入力処理をする',nonrep:null},
+  {lv:12,name:'請求処理',ex:'請求書の作成・送付・管理',val:'事務処理',action:'フロー理解',daily:'処理をこなす',nonrep:null},
+  {lv:13,name:'在庫管理',ex:'商品の入出庫記録・管理',val:'記録管理',action:'管理ツール習得',daily:'データを更新する',nonrep:null},
+  {lv:14,name:'予約管理',ex:'カレンダー・予約システムの管理',val:'スケジュール整備',action:'ツール操作習得',daily:'調整をする',nonrep:null},
+  {lv:15,name:'カスタマー対応（一次）',ex:'問い合わせへのマニュアル回答',val:'応答速度',action:'マニュアル習得',daily:'対応をこなす',nonrep:null},
+  {lv:16,name:'レポート生成',ex:'定型フォーマットの報告書',val:'整理',action:'Excel操作習得',daily:'まとめを作る',nonrep:null},
+  {lv:17,name:'データ集計',ex:'数値の集約・合計処理',val:'集約',action:'関数理解',daily:'集計作業をする',nonrep:null},
+  {lv:18,name:'翻訳（一般）',ex:'一般的な文書の言語変換',val:'言語変換',action:'語学基礎を身につける',daily:'翻訳作業をする',nonrep:null},
+  {lv:19,name:'文字起こし',ex:'音声・動画のテキスト変換',val:'変換',action:'タイピング習熟',daily:'入力作業をする',nonrep:null},
+  {lv:20,name:'事務全般',ex:'各種事務処理の総合対応',val:'補助',action:'総合操作習熟',daily:'処理をこなす',nonrep:null},
+  // Lv21-30
+  {lv:21,name:'記事量産',ex:'SEOを意識した大量コンテンツ制作',val:'情報整理',action:'ライティング基礎習得',daily:'毎日書く',nonrep:null},
+  {lv:22,name:'要約作成',ex:'長文記事・資料の要点まとめ',val:'圧縮',action:'読解力強化',daily:'1つ要約する',nonrep:null},
+  {lv:23,name:'SNS投稿',ex:'定型的なSNSコンテンツ生成',val:'発信',action:'トレンド理解',daily:'毎日投稿する',nonrep:null},
+  {lv:24,name:'商品説明文',ex:'ECサイトの商品ページ文章',val:'訴求',action:'コピー基礎習得',daily:'1つ改善する',nonrep:null},
+  {lv:25,name:'ブログ運営',ex:'定期更新ブログの記事執筆',val:'情報発信',action:'SEO基礎習得',daily:'毎日更新する',nonrep:null},
+  {lv:26,name:'資料作成',ex:'プレゼン・報告資料の作成',val:'可視化',action:'構成理解',daily:'整理してまとめる',nonrep:null},
+  {lv:27,name:'プログラム補助',ex:'AIを使ったコーディング補助',val:'効率化',action:'基礎コード習得',daily:'実装する',nonrep:null},
+  {lv:28,name:'動画構成',ex:'YouTube等の動画台本・構成',val:'構造化',action:'編集理解',daily:'構成を考える',nonrep:null},
+  {lv:29,name:'デザイン補助',ex:'テンプレートを使ったデザイン制作',val:'視覚化',action:'ツール習得',daily:'作品を作る',nonrep:null},
+  {lv:30,name:'マーケ補助',ex:'マーケティング施策の補助業務',val:'戦略補助',action:'マーケ基礎習得',daily:'分析する',nonrep:'出力の良し悪しを現場文脈で微修正する必要がある。AIは平均解は出せるが、その場の空気に合わせた最終調整は弱い。'},
+  // Lv31-40
+  {lv:31,name:'マーケ分析',ex:'データから仮説を立てるマーケ分析',val:'解釈力',action:'データ→仮説思考を鍛える',daily:'1データから1仮説を出す',nonrep:'複数案の中から「今この状況で何を採るか」という選択は、目的の優先順位づけが必要。優先順位は人間側の意思に依存する。'},
+  {lv:32,name:'競合分析',ex:'競合他社との差分を抽出する分析',val:'比較思考',action:'差分抽出の技術を磨く',daily:'1サービスを比較する',nonrep:'競合比較は情報整理だけならAI向きだが、「どの差分が本当に致命的か」は市場感覚と経験が要る。'},
+  {lv:33,name:'簡易戦略立案',ex:'目的から手段を逆算した戦略設計',val:'方向性決定',action:'目的→手段分解を習慣化',daily:'戦略を1つ考える',nonrep:'簡易戦略でも、目的設定を間違えると全部ズレる。AIは手段最適化は得意でも、目的設定の責任を持てない。'},
+  {lv:34,name:'KPI設計',ex:'成果を測るための指標設計',val:'測定設計',action:'成果定義を練習する',daily:'数値で考える習慣をつける',nonrep:'KPI設計は数字を置くだけでなく「何を成果と見なすか」という価値判断が入る。そこは人間の経営判断。'},
+  {lv:35,name:'ユーザー分析',ex:'ペルソナ・行動パターンの深掘り',val:'解像度',action:'ペルソナ設計を練習',daily:'1人のユーザーを深掘りする',nonrep:'ユーザー分析はデータだけでは足りず、表に出ない欲望や不満の解釈が必要。人間の観察眼が残る。'},
+  {lv:36,name:'仮説検証',ex:'PDCAサイクルの実践',val:'改善力',action:'PDCA思考を習慣化',daily:'検証して修正する',nonrep:'仮説検証では、失敗から何を学ぶかの意味づけが必要。AIは失敗を分類できても、痛みを伴う改善判断は人間寄り。'},
+  {lv:37,name:'UI改善',ex:'使いやすさを高めるインターフェース改善',val:'体験最適化',action:'UX理解を深める',daily:'1つの改善提案を出す',nonrep:'UI改善は「使える」だけでなく「なんか心地いい」が重要。この微妙な違和感検出はまだ人間優位。'},
+  {lv:38,name:'コピー改善',ex:'刺さるコピーライティングの改善',val:'刺さる言語',action:'心理理解を深める',daily:'1コピーを改善する',nonrep:'コピー改善は言い換え以上に、誰のどの感情を動かすかが本体。文脈ごとの刺さり方は人間が強い。'},
+  {lv:39,name:'動画構成改善',ex:'視聴維持率を上げる動画改善',val:'離脱防止',action:'視聴維持分析を学ぶ',daily:'1本の動画を分析する',nonrep:'動画構成改善は視聴維持率の分析だけでは不十分で、視聴者がどこで退屈するかを体感的に読む必要がある。'},
+  {lv:40,name:'営業改善',ex:'成約率を上げる営業プロセス改善',val:'成約率向上',action:'顧客心理理解を深める',daily:'1つの改善案を出す',nonrep:'営業改善は相手の警戒心・温度感・信頼の揺れを読む必要がある。数字だけでは最適化できない。'},
+  // Lv41-50
+  {lv:41,name:'マーケ戦略',ex:'ターゲットと勝ち筋を設計する戦略',val:'勝ち筋設計',action:'市場を深く理解する',daily:'戦略思考を鍛える',nonrep:'マーケ戦略は「誰を捨てて誰を取るか」という選択が本質。捨てる責任が発生するので人間判断が必要。'},
+  {lv:42,name:'ブランディング',ex:'一貫した認知・イメージの設計',val:'認知設計',action:'一貫性設計を学ぶ',daily:'ブランドを言語化する',nonrep:'ブランディングは情報の整合性より、「どう記憶されたいか」という人格設計。人格は責任主体を必要とする。'},
+  {lv:43,name:'顧客導線設計',ex:'行動を誘導する導線の設計',val:'行動誘導',action:'導線設計を実践',daily:'1つの導線を改善する',nonrep:'顧客導線設計は、人がどこで不安になりどこで安心するかの感情設計が必要で、単純最短導線では足りない。'},
+  {lv:44,name:'プロダクト改善',ex:'価値を高めるプロダクト設計',val:'価値向上',action:'ユーザー視点を鍛える',daily:'改善案を出す',nonrep:'プロダクト改善は、短期満足と長期価値のトレードオフを扱う。どこに賭けるかは人間の哲学が出る。'},
+  {lv:45,name:'UX設計',ex:'感情を設計するユーザー体験',val:'体験設計',action:'心理設計を学ぶ',daily:'体験を分析する',nonrep:'UX設計は「便利」より「体験」が中心。体験は感情の連続なので、数値化しきれない部分が残る。'},
+  {lv:46,name:'ストーリー設計（初級）',ex:'起承転結のある構成設計',val:'構造',action:'起承転結を理解する',daily:'短編の構成を考える',nonrep:'ストーリー設計は構文だけならAIでも可能だが、「なぜこの展開にすべきか」というテーマ接続は人間の意図が要る。'},
+  {lv:47,name:'競争戦略',ex:'競合の動きを読んだ動的戦略',val:'差別化',action:'ポジショニングを設計',daily:'市場を観察する',nonrep:'競争戦略は相手も動く前提の読み合い。静的最適解ではなく、動く敵を読む動的判断が必要。'},
+  {lv:48,name:'チーム運営',ex:'人間の感情を扱うチームマネジメント',val:'人間関係の効率化',action:'役割設計を学ぶ',daily:'チームを改善する',nonrep:'チーム運営は役割整理だけでなく、人間同士の摩擦・不満・遠慮を扱うので感情処理が必要。'},
+  {lv:49,name:'意思決定',ex:'不完全情報で腹を括る決断力',val:'選択力',action:'優先順位づけを鍛える',daily:'必ず1つ判断する',nonrep:'意思決定は、情報が不足したまま決める場面が多い。不完全情報下で腹を括るのは人間の仕事。'},
+  {lv:50,name:'業務設計',ex:'現場の実態を織り込んだ仕組み化',val:'仕組み化',action:'フロー構築を実践',daily:'仕組みを改善する',nonrep:'業務設計は効率化だけならAI向きだが、現場の反発や習慣まで織り込んで実装するには人間理解が要る。'},
+  // Lv51-60
+  {lv:51,name:'専門コンサル',ex:'相手の状況に合わせた専門的助言',val:'知見・文脈判断',action:'深い専門知識を積む',daily:'ケースを学ぶ',nonrep:'専門コンサルは情報提供ではなく、相手の状況に合わせた助言の切り方が価値。汎用知識だけでは足りない。'},
+  {lv:52,name:'法律判断',ex:'判例・解釈・リスク許容度の調整',val:'責任ある判断',action:'専門教育を受ける',daily:'ケース分析をする',nonrep:'法律判断は条文検索より、判例・解釈・リスク許容度の調整が本体。さらに責任の所在が重要。'},
+  {lv:53,name:'医療判断',ex:'個別事情・説明責任・患者心理への対応',val:'命への責任',action:'実務経験を積む',daily:'臨床に向き合う',nonrep:'医療判断は診断補助が進んでも、個別事情・説明責任・患者心理への対応が不可欠。'},
+  {lv:54,name:'営業（高単価）',ex:'「この人から買う」という関係資本',val:'信頼・人間関係',action:'関係構築を実践',daily:'対話する',nonrep:'高単価営業は商品説明ではなく、「この人から買う」が決定打。人間関係そのものが商品になる。'},
+  {lv:55,name:'投資判断',ex:'不確実性を取る胆力と責任',val:'未来予測と責任',action:'市場を深く理解する',daily:'分析する',nonrep:'投資判断はデータ分析以上に、どの不確実性を取るかの胆力がいる。責任を誰が背負うかが本質。'},
+  {lv:56,name:'組織設計',ex:'人の相性・政治も絡む人材配置',val:'人の最適配置',action:'構造理解を深める',daily:'設計思考を鍛える',nonrep:'組織設計は人材の能力だけでなく相性や政治も絡む。数字では切れない人間配置が必要。'},
+  {lv:57,name:'人材配置',ex:'気質・伸び方・摩耗リスクの見極め',val:'人の可能性の最適化',action:'適性理解を深める',daily:'人を観察する',nonrep:'人材配置は履歴書最適化ではなく、本人の気質・伸び方・摩耗リスクの見極めが要る。'},
+  {lv:58,name:'価格戦略',ex:'ブランド・心理・競争を織り込んだ価格設計',val:'利益最大化',action:'需要理解を深める',daily:'価格設計を考える',nonrep:'価格戦略は原価計算だけではなく、ブランド・顧客心理・競争環境・将来位置取りまで含む。'},
+  {lv:59,name:'交渉',ex:'感情・沈黙・信頼を扱う利害調整',val:'利害調整',action:'心理理解を深める',daily:'対話力を鍛える',nonrep:'交渉は論理だけでなく、面子・感情・沈黙・圧力・信頼の微調整が本体。ここは非言語が強い。'},
+  {lv:60,name:'リスク管理',ex:'前例のない危機への構えと判断',val:'損失回避・未知対応',action:'想定力を鍛える',daily:'リスクを想定する',nonrep:'リスク管理は過去データの再現ではなく、前例のない危機への構えが重要。未知対応は人間側が強い。'},
+  // Lv61-70
+  {lv:61,name:'新規事業立案',ex:'まだ存在しない需要に賭ける0→1',val:'創造・前例なき賭け',action:'0→1思考を鍛える',daily:'アイデアを出す',nonrep:'新規事業は既存最適化ではなく、まだ存在しない需要に賭ける行為。前例依存のAIは弱い。'},
+  {lv:62,name:'ストーリー設計',ex:'感情の起伏を意図して作る物語設計',val:'感情誘導',action:'物語構造を学ぶ',daily:'構想を練る',nonrep:'ストーリー設計は情報配置だけでなく、感情の起伏を意図して作る必要がある。感情曲線の責任は人間。'},
+  {lv:63,name:'世界観構築',ex:'全てが一つの思想につながる没入設計',val:'没入・思想統一',action:'設定を構築する',daily:'設定を追加する',nonrep:'世界観構築は設定量ではなく、全部が一つの思想につながっているかが価値。思想統一は人間の核が必要。'},
+  {lv:64,name:'コンセプト設計',ex:'抽象度の高い軸を一つに決める',val:'軸・作者の価値観',action:'抽象化を練習',daily:'言語化する',nonrep:'コンセプト設計は抽象度が高く、正解が一つではない。どの抽象軸を採るかは作者の価値観そのもの。'},
+  {lv:65,name:'ブランド哲学',ex:'何を信じ何を捨てるかの宣言',val:'意味・生き方',action:'思想を構築する',daily:'内省する',nonrep:'ブランド哲学は「何を信じ、何を捨てるか」の宣言。哲学は計算結果ではなく、生き方に紐づく。'},
+  {lv:66,name:'作品制作（中核）',ex:'「何を表現したいか」という動機からの制作',val:'表現・動機',action:'制作を続ける',daily:'作品を作る',nonrep:'作品制作の中核は技術ではなく「何を表現したいか」。その動機までAIは持てない。'},
+  {lv:67,name:'長編構成',ex:'テーマを何年も貫く持久的意志',val:'持続性・意志',action:'構造設計を学ぶ',daily:'全体設計をする',nonrep:'長編構成は局所最適の連続では崩れる。全体テーマを何年も貫く持久的意志が要る。'},
+  {lv:68,name:'クリエイティブ統括',ex:'全体の一貫性を束ねる統率思想',val:'統一・統率思想',action:'全体視点を鍛える',daily:'要素を統合する',nonrep:'クリエイティブ統括は各要素を束ねる仕事で、個々の正しさより全体の一貫性が重要。統率思想が必要。'},
+  {lv:69,name:'教育設計',ex:'相手が変わる順番を設計する',val:'伝達・変容設計',action:'体系化を学ぶ',daily:'整理する',nonrep:'教育設計は知識を並べるだけでなく、「相手が変わる順番」を設計する必要がある。'},
+  {lv:70,name:'文化設計',ex:'人々の習慣や空気を変える長期影響',val:'影響・価値観介入',action:'価値設計を学ぶ',daily:'文化を観察する',nonrep:'文化設計は一作品や一施策を超えて、人々の習慣や空気を変えること。長期的価値観への介入は人間的。'},
+  // Lv71-80
+  {lv:71,name:'共感',ex:'相手が「わかってもらえた」と感じる力',val:'感情の理解と再現',action:'人の感情ログを観察・記録',daily:'1人の感情を深く読み取る',nonrep:'共感は感情ラベルを当てることではなく、相手が「わかってもらえた」と感じること。その実感は関係性依存。'},
+  {lv:72,name:'信頼',ex:'「この人なら任せられる」と思われる人',val:'時間を超えた信用蓄積',action:'約束を守る実績を積む',daily:'小さな約束を必ず守る',nonrep:'信頼は正答率ではなく、継続した実績と誠実さで積み上がる。信頼主体は人間。'},
+  {lv:73,name:'人間関係構築',ex:'初対面でも距離を縮める力',val:'関係を作る力',action:'心理距離の詰め方を理解',daily:'1人と深い会話をする',nonrep:'人間関係構築は会話技術以上に、相手との間に安全地帯を作ること。これは生身の存在感が大きい。'},
+  {lv:74,name:'カリスマ性',ex:'存在だけで人を惹きつける人',val:'非言語的影響力',action:'自分の軸を明確化する',daily:'自分の価値観を言語化する',nonrep:'カリスマ性は情報ではなく"気配"に近い。言語化困難な存在感は代替しにくい。'},
+  {lv:75,name:'空気を読む力',ex:'場の温度を即座に察知する',val:'場の最適化',action:'観察力を強化する',daily:'場の違和感を記録する',nonrep:'空気を読む力は、言葉に出ていない緊張や遠慮を察知する能力。非言語の総合判断が必要。'},
+  {lv:76,name:'リーダーシップ',ex:'失敗時の責任まで含めた人を導く力',val:'意思決定＋責任',action:'決断回数を増やす',daily:'必ず1つ決断する',nonrep:'リーダーシップは方向提示だけでなく、失敗時の責任回収まで含む。責任を引き受ける者が必要。'},
+  {lv:77,name:'コミュニティ構築',ex:'人が自然に集まる感情空間づくり',val:'集団形成',action:'共通目的を設計する',daily:'コミュニケーションをとる',nonrep:'コミュニティ構築はルール設定より、参加者がここに居たいと思う感情空間づくりが本体。'},
+  {lv:78,name:'感情マネジメント',ex:'怒り・不安を自分で引き受ける力',val:'自己制御',action:'感情ログ管理をする',daily:'感情を言語化する',nonrep:'感情マネジメントはデータ制御ではなく、欲望・怒り・不安を自分で引き受ける力。主体性が必要。'},
+  {lv:79,name:'影響力',ex:'「あの人の一言だから動く」という関係資本',val:'意思伝播',action:'発信力を強化する',daily:'アウトプットする',nonrep:'影響力はフォロワー数でなく、「あの人の一言だから動く」という関係資本。人格に紐づく。'},
+  {lv:80,name:'人を動かす力',ex:'相手の尊厳を扱い自発性を引き出す',val:'動機設計',action:'欲求を深く理解する',daily:'1人を動かす実践をする',nonrep:'人を動かす力は命令ではなく、自発性を引き出すこと。相手の尊厳を扱う必要がある。'},
+  // Lv81-90
+  {lv:81,name:'意味付け',ex:'出来事に価値観ベースの解釈を与える',val:'解釈力',action:'抽象思考を鍛える',daily:'1つの出来事に意味をつける',nonrep:'意味付けは事実に解釈を与える行為。何を意味とするかは価値観次第で、そこに人間差が出る。'},
+  {lv:82,name:'人生観',ex:'自分の生き方を語れる人',val:'軸・経験の統合',action:'自己内省を深める',daily:'人生について考える',nonrep:'人生観は知識からは生まれず、経験の統合から生まれる。経験主体のないAIは借り物になりやすい。'},
+  {lv:83,name:'倫理判断',ex:'例外状況で何を守るかを決める覚悟',val:'善悪の選択',action:'ケース思考を鍛える',daily:'善悪を自分で考える',nonrep:'倫理判断はルール適用だけでなく、例外状況で何を守るかを決めること。最後は覚悟の問題。'},
+  {lv:84,name:'美学',ex:'「これが美しい」と言い切れる一貫性',val:'価値基準・人格の輪郭',action:'審美眼を鍛える',daily:'良し悪しを自分で判断する',nonrep:'美学は好みではなく、「自分はこれを美しいと信じる」という一貫性。これは人格の輪郭。'},
+  {lv:85,name:'信念',ex:'損しても曲げない軸を持つ',val:'一貫性・非合理を守る力',action:'価値観を固定する',daily:'自分の軸を確認する',nonrep:'信念は損しても曲げない軸。効率最適化ではなく、非合理を抱えてでも守るものが人間にはある。'},
+  {lv:86,name:'物語の核',ex:'「何を賭けて書くか」が作品の密度を決める',val:'意味の圧縮・賭け金の重さ',action:'テーマ設定を深める',daily:'テーマを深掘りする',nonrep:'物語の核は構造ではなく、"何を賭けて書くか"。賭け金の重さが作品の密度を決める。'},
+  {lv:87,name:'存在価値の定義',ex:'「自分は何者か」を自分で引き受ける',val:'アイデンティティ',action:'自己定義を練習する',daily:'自己を言語化する',nonrep:'存在価値の定義は、「自分は何者か」を自分で引き受けること。外部計算では決めきれない。'},
+  {lv:88,name:'文化創造',ex:'多数の人の感覚を更新する行為',val:'集団への影響',action:'独自性を構築する',daily:'新しい表現を出す',nonrep:'文化創造は、多数の人の感覚を更新する行為。時代との相互作用が必要で、単独最適化では生まれにくい。'},
+  {lv:89,name:'時代を読む力',ex:'まだ言語化されていない空気を掴む',val:'潮流理解',action:'情報収集＋抽象化を鍛える',daily:'トレンドを分析する',nonrep:'時代を読む力は単なるトレンド集計ではなく、まだ言語化されていない空気を掴むこと。'},
+  {lv:90,name:'価値観創造',ex:'新しい「当たり前」を作る分布変換',val:'ルール創造',action:'既存を破壊する思考をする',daily:'常識を疑う',nonrep:'価値観創造は新しい「当たり前」を作ること。既存分布の延長ではなく、分布そのものを変える仕事。'},
+  // Lv91-100
+  {lv:91,name:'自己の物語',ex:'その人しか通っていない人生経路',val:'リアルな物語・履歴の唯一性',action:'経験を積み重ねる',daily:'記録する',nonrep:'自己の物語は、その人しか通っていない人生経路に依存する。履歴の唯一性は複製できない。'},
+  {lv:92,name:'人間性の深さ',ex:'矛盾・弱さ・経験・反省の積層',val:'内面の厚み・生の厚み',action:'経験と内省を続ける',daily:'深く考える',nonrep:'人間性の深さは、矛盾・弱さ・経験・反省の積層でできる。情報量ではなく生の厚み。'},
+  {lv:93,name:'苦悩',ex:'選べなかった現実を抱える重さ',val:'共感の源・言葉の重み',action:'逃げずに向き合う',daily:'現実に向き合う',nonrep:'苦悩は単なるネガティブ感情ではなく、選べなかった現実を抱えること。その重みが言葉に宿る。'},
+  {lv:94,name:'愛',ex:'損得を超えて誰かを本気で大切にする',val:'繋がり・計算外の関係',action:'関係を深化させる',daily:'大切にする',nonrep:'愛は合理性を超えて相手を大切にする行為。損得を超える関係はAIの計算外にある。'},
+  {lv:95,name:'狂気',ex:'常識を逸脱してでも貫く執念',val:'突破力・非平均性',action:'極端に振り切る',daily:'限界までやる',nonrep:'狂気は常識を逸脱してでも貫く執念。平均化装置であるAIはここに乗りにくい。'},
+  {lv:96,name:'生き様',ex:'行動の累積が背中で語る存在感',val:'行動の一貫性・存在が作品',action:'行動で示す',daily:'積み重ねる',nonrep:'生き様は日々の選択の累積。口でなく行動で形成されるため、存在そのものが作品になる。'},
+  {lv:97,name:'選択責任',ex:'全ての結果を自分で引き受ける覚悟',val:'責任・覚悟',action:'覚悟を決める',daily:'選ぶ',nonrep:'選択責任は、結果が悪くても自分で背負うこと。責任を引き受ける主体が不可欠。'},
+  {lv:98,name:'存在の重み',ex:'その人が背負ってきたものの総量',val:'不可代替性',action:'人生に厚みをつける',daily:'生きる',nonrep:'存在の重みは、その人が背負ってきたものの総量で決まる。これは代替という概念が効きにくい。'},
+  {lv:99,name:'「誰であるか」',ex:'肩書きではなく人格の総体',val:'存在定義・人格',action:'自己を確立する',daily:'自分を磨く',nonrep:'「誰であるか」はスキル集合ではなく、人格の総体。機能代替できても人格代替は難しい。'},
+  {lv:100,name:'唯一無二',ex:'代わりが存在しない完全統合された人間',val:'完全非代替',action:'人生を統合する',daily:'生き様を貫く',nonrep:'唯一無二とは、能力・思想・履歴・関係性・覚悟が完全に統合された状態。ここでは"人間そのもの"が価値で、代替対象ですらなくなる。'},
+];
+
+// ===== STATE =====
+let completed = JSON.parse(localStorage.getItem('aiRoadCompleted') || '[]');
+let currentPanel = null;
+
+function getZoneForLv(lv) {
+  return ZONES.find(z => lv >= z.range[0] && lv <= z.range[1]);
+}
+
+function getHighestLv() {
+  if (completed.length === 0) return 1;
+  return Math.min(Math.max(...completed) + 1, 100);
+}
+
+// ===== RENDER =====
+function renderLevels() {
+  const container = document.getElementById('levelsContainer');
+  container.innerHTML = '';
+  let lastZone = null;
+
+  LEVELS.forEach(lvData => {
+    const zone = getZoneForLv(lvData.lv);
+    const isDone = completed.includes(lvData.lv);
+    const isUnlocked = lvData.lv <= getHighestLv();
+
+    if (zone.id !== lastZone) {
+      const zh = document.createElement('div');
+      zh.className = 'zone-header';
+      zh.dataset.zone = zone.id;
+      zh.innerHTML = `
+        <div class="zone-dot" style="background:${zone.color}"></div>
+        <div class="zone-label">Lv${zone.range[0]}–${zone.range[1]}</div>
+        <div class="zone-name" style="color:${zone.color}">${zone.label}</div>
+      `;
+      container.appendChild(zh);
+      lastZone = zone.id;
+    }
+
+    const card = document.createElement('div');
+    card.className = `level-card${isDone?' completed':''}${isUnlocked&&!isDone?' unlocked':''}`;
+    card.dataset.zone = zone.id;
+    card.dataset.lv = lvData.lv;
+    card.innerHTML = `
+      <div class="level-card-header">
+        <div class="lv-number">${String(lvData.lv).padStart(2,'0')}</div>
+        <div class="lv-info">
+          <div class="lv-name">${lvData.name}</div>
+          <div class="lv-zone-tag">${zone.label}</div>
+        </div>
+        <div class="lv-status">${isDone ? '✓' : isUnlocked ? '▶' : '🔒'}</div>
+      </div>
+    `;
+    card.onclick = () => openPanel(lvData.lv);
+    container.appendChild(card);
+  });
+
+  updateHeader();
+}
+
+function updateHeader() {
+  const pct = Math.max(1, (completed.length / 100) * 100);
+  document.getElementById('mainProgress').style.width = pct + '%';
+  const highLv = getHighestLv();
+  document.getElementById('currentLvDisplay').textContent = 'Lv' + Math.min(highLv, 100);
+}
+
+function updateStats() {
+  const highLv = getHighestLv();
+  document.getElementById('statLevel').textContent = Math.min(highLv, 100);
+  document.getElementById('statCompleted').textContent = completed.length;
+
+  const list = document.getElementById('zoneProgressList');
+  list.innerHTML = '';
+  ZONES.forEach(z => {
+    const total = z.range[1] - z.range[0] + 1;
+    const done = completed.filter(lv => lv >= z.range[0] && lv <= z.range[1]).length;
+    const pct = Math.round((done/total)*100);
+    list.innerHTML += `
+      <div class="zone-progress-item">
+        <div class="zone-progress-label">
+          <span style="color:${z.color}">${z.label}</span>
+          <span style="color:var(--muted)">${done}/${total}</span>
+        </div>
+        <div class="zone-progress-bar">
+          <div class="zone-progress-fill" style="width:${pct}%;background:${z.color}"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ===== PANEL =====
+function openPanel(lv) {
+  const lvData = LEVELS.find(l => l.lv === lv);
+  const zone = getZoneForLv(lv);
+  const isDone = completed.includes(lv);
+  const highLv = getHighestLv();
+
+  currentPanel = lv;
+
+  document.getElementById('panelLvBig').textContent = lv;
+  const badge = document.getElementById('panelZoneBadge');
+  badge.textContent = zone.label;
+  badge.style.background = zone.color + '22';
+  badge.style.color = zone.color;
+  badge.style.border = '1px solid ' + zone.color + '44';
+
+  document.getElementById('panelTitle').textContent = lvData.name;
+  document.getElementById('panelExample').textContent = '📌 ' + lvData.ex;
+  document.getElementById('panelValue').textContent = lvData.val;
+  document.getElementById('panelAction').textContent = lvData.action;
+  document.getElementById('panelDaily').textContent = lvData.daily;
+
+  const nonrepBlock = document.getElementById('nonrepBlock');
+  if (lvData.nonrep) {
+    nonrepBlock.style.display = 'block';
+    document.getElementById('panelNonrep').textContent = lvData.nonrep;
+  } else {
+    nonrepBlock.style.display = 'none';
+  }
+
+  // color accents
+  document.querySelectorAll('.info-label::before').forEach(el => {});
+  document.querySelectorAll('.info-label').forEach(el => {
+    el.style.color = zone.color;
+  });
+
+  const btn = document.getElementById('completeBtn');
+  if (isDone) {
+    btn.textContent = '✓ 完了済み（タップで取消）';
+    btn.className = 'complete-btn done';
+  } else if (lv <= highLv) {
+    btn.textContent = 'このレベルを完了する ✓';
+    btn.className = 'complete-btn';
+    btn.style.background = zone.color;
+  } else {
+    btn.textContent = '🔒 前のレベルをクリアしよう';
+    btn.className = 'complete-btn done';
+  }
+
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closePanel() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  currentPanel = null;
+}
+
+function toggleComplete() {
+  if (!currentPanel) return;
+  const lv = currentPanel;
+  const highLv = getHighestLv();
+  if (lv > highLv && !completed.includes(lv)) return;
+
+  if (completed.includes(lv)) {
+    completed = completed.filter(l => l !== lv);
+  } else {
+    completed.push(lv);
+  }
+  localStorage.setItem('aiRoadCompleted', JSON.stringify(completed));
+  closePanel();
+  renderLevels();
+  updateStats();
+}
+
+// ===== FILTER =====
+function filterZone(zoneId, el) {
+  document.querySelectorAll('.zone-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  const zone = ZONES.find(z => z.id == zoneId);
+  if (zone) {
+    el.style.background = zone.color;
+    el.style.color = '#000';
+  } else {
+    el.style.background = 'var(--accent)';
+    el.style.color = '#000';
+  }
+
+  document.querySelectorAll('.level-card, .zone-header').forEach(card => {
+    if (zoneId === 'all') {
+      card.classList.remove('zone-hidden');
+    } else {
+      card.classList.toggle('zone-hidden', card.dataset.zone != zoneId);
+    }
+  });
+}
+
+// Zone tab colors
+document.querySelectorAll('.zone-tab[data-zone]').forEach(tab => {
+  const zid = tab.dataset.zone;
+  if (zid !== 'all') {
+    const zone = ZONES.find(z => z.id == zid);
+    if (zone) {
+      tab.addEventListener('mouseenter', () => {
+        if (!tab.classList.contains('active')) tab.style.borderColor = zone.color;
+      });
+      tab.addEventListener('mouseleave', () => {
+        if (!tab.classList.contains('active')) tab.style.borderColor = 'var(--border)';
+      });
+    }
+  }
+});
+
+// ===== VIEW SWITCH =====
+function switchView(view) {
+  const levelsView = document.getElementById('levelsView');
+  const statsView = document.getElementById('statsView');
+  const navLevels = document.getElementById('navLevels');
+  const navStats = document.getElementById('navStats');
+  const zoneTabs = document.getElementById('zoneTabs');
+
+  if (view === 'levels') {
+    levelsView.classList.remove('hidden');
+    statsView.classList.remove('show');
+    navLevels.classList.add('active');
+    navStats.classList.remove('active');
+    zoneTabs.style.display = 'flex';
+  } else {
+    levelsView.classList.add('hidden');
+    statsView.classList.add('show');
+    navStats.classList.add('active');
+    navLevels.classList.remove('active');
+    zoneTabs.style.display = 'none';
+    updateStats();
+  }
+}
+
+// ===== INIT =====
+renderLevels();
+updateStats();
+</script>
+</body>
+</html>
